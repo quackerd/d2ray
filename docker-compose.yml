@@ -4,7 +4,7 @@ networks:
 
 services:
   d2ray:
-    image: quackerd/d2ray:latest
+    image: ghcr.io/quackerd/d2ray:latest
     container_name: d2ray
     ports:
       - 443:8443
