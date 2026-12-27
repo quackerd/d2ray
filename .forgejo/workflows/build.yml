@@ -45,7 +45,22 @@ jobs:
           password: ${{ secrets.REGISTRY_TOKEN }}
 
 
-      - uses: docker/build-push-action@v7
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          push: false
+          no-cache: true
+          pull: true
+          tags: |
+            d2ray:test
+
+      - name: Test configs
+        run: docker run --rm -i --entrypoint sh d2ray:test -s < test/test.sh
+
+      - name: Publish
+        uses: docker/build-push-action@v7
         with:
           context: .
           push: true

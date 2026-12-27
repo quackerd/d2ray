@@ -1,8 +1,6 @@
-import os
 import json
+import os
 import pathlib
-import random
-import string
 import subprocess
 import urllib.parse
 from typing import Any
@@ -45,12 +43,6 @@ class d2args:
             else:
                 return default
         return env
-
-    # @staticmethod
-    # def _gen_xpath(N: int = 16) -> str:
-    #     return "/" + "".join(
-    #         random.choices(string.ascii_lowercase + string.digits, k=N)
-    #     )
 
     @staticmethod
     def _parse_xray_x25519_output(stdout: str) -> tuple[str, str]:
@@ -147,11 +139,10 @@ def process_directory(
         if os.path.isdir(full_path):
             process_directory(full_path, vars, delete_template)
         elif f.endswith(".in"):
-            with open(full_path, "r") as sf:
-                with open(full_path[:-3], "w") as df:
-                    template: jinja2.Template = jinja2.Template(sf.read())
-                    df.write(template.render(**vars))
-                    print(f"Processed template {full_path}.")
+            with open(full_path, "r") as sf, open(full_path[:-3], "w") as df:
+                template: jinja2.Template = jinja2.Template(sf.read())
+                df.write(template.render(**vars))
+                print(f"Processed template {full_path}.")
             if delete_template:
                 subprocess.check_call(f"rm {full_path}", shell=True)
 
@@ -169,7 +160,7 @@ def build_users_json(users: list[str]) -> str:
     )
 
 def build_jinja_dict(args: d2args) -> dict[str, Any]:
-    jinja_dict: dict[str, Any] = dict()
+    jinja_dict: dict[str, Any] = {}
     jinja_dict["PORT"] = str(args.port)
 
     jinja_dict["TARGET_HOST"] = args.target_host
@@ -192,7 +183,7 @@ def main():
     print("Initializing d2ray...")
     args = d2args()
 
-    print(f"\nConfiguration:\n{str(args)}\n")
+    print(f"\nConfiguration:\n{args!s}\n")
 
     template = build_jinja_dict(args)
 
@@ -209,9 +200,9 @@ def main():
         with open(str(linkf), "w") as f:
             f.write(link + "\n")
         subprocess.check_output(
-            f"qrencode -o {str(dir.joinpath('qrcode.png'))} < {linkf}", shell=True
+            f"qrencode -o {dir.joinpath('qrcode.png')!s} < {linkf}", shell=True
         )
-        print("")
+        print()
         print(f'User "{user}":')
         print(f"{link}")
         print(
@@ -219,7 +210,7 @@ def main():
                 f"qrencode -t ansiutf8 < {linkf}", shell=True
             ).decode()
         )
-        print("")
+        print()
 
     print("Initialization completed.\n")
 
