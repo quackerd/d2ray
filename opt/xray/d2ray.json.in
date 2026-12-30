@@ -93,7 +93,8 @@
             ]
           },
           "sockopt": {
-              "tcpFastOpen": true
+              "tcpFastOpen": true{% if PROXY_PROTOCOL %},
+              "acceptProxyProtocol": true{% endif %}
           }
         },
         "sniffing": {
@@ -122,8 +123,17 @@
             }
         },
         {
-            "protocol": "blackhole",
-            "tag": "block"
+            "protocol": "freedom",
+            "tag": "block",
+            "settings": {
+                "firewall": [
+                    {
+                        "action": "block",
+                        "delay": "0",
+                        "logLevel": "none"
+                    }
+                ]
+            }
         }
     ]
   }

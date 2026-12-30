@@ -50,5 +50,7 @@ chmod +x /etc/s6-overlay/s6-rc.d/xray/run
 chmod +x /etc/s6-overlay/s6-rc.d/xray-ip/run
 EOF
 
+ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
+
 VOLUME /etc/d2ray
 ENTRYPOINT ["/init"]

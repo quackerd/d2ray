@@ -26,6 +26,7 @@ class d2args:
     block_cn: bool
     block_ads: bool
     block_local: bool
+    proxy_protocol: bool
     log_level: str
     private_key: str
     public_key: str
@@ -43,6 +44,17 @@ class d2args:
             else:
                 return default
         return env
+
+    @staticmethod
+    def _parse_bool(name: str, value: str) -> bool:
+        normalized = value.strip().lower()
+        if normalized == "true":
+            return True
+        if normalized in ("false", ""):
+            return False
+        raise RuntimeError(
+            f'Invalid {name} value "{value}". Use "true" or "false".'
+        )
 
     @staticmethod
     def _parse_xray_x25519_output(stdout: str) -> tuple[str, str]:
@@ -95,9 +107,18 @@ class d2args:
             ).decode()
         )
 
-        self.block_cn = self._get_env("BLOCK_CN", default="true", required=False).lower() == "true".lower()
-        self.block_ads = self._get_env("BLOCK_ADS", default="true", required=False).lower() == "true".lower()
-        self.block_local = self._get_env("BLOCK_LOCAL", default="true", required=False).lower() == "true".lower()
+        self.block_cn = self._parse_bool(
+            "BLOCK_CN", self._get_env("BLOCK_CN", default="true", required=False)
+        )
+        self.block_ads = self._parse_bool(
+            "BLOCK_ADS", self._get_env("BLOCK_ADS", default="true", required=False)
+        )
+        self.block_local = self._parse_bool(
+            "BLOCK_LOCAL", self._get_env("BLOCK_LOCAL", default="true", required=False)
+        )
+        self.proxy_protocol = self._parse_bool(
+            "PROXY_PROTOCOL", self._get_env("PROXY_PROTOCOL", default="false", required=False)
+        )
 
     def __str__(self) -> str:
         ret = (
@@ -108,6 +129,7 @@ class d2args:
             f"BLOCK_CN: {self.block_cn}\n"
             f"BLOCK_ADS: {self.block_ads}\n"
             f"BLOCK_LOCAL: {self.block_local}\n"
+            f"PROXY_PROTOCOL: {self.proxy_protocol}\n"
             f"LOG_LEVEL: {self.log_level}\n"
             f"USERS: {', '.join(self.users)}\n"
             f"PUBLIC_KEY: {self.public_key}"
@@ -175,6 +197,7 @@ def build_jinja_dict(args: d2args) -> dict[str, Any]:
     jinja_dict["BLOCK_CN"] = args.block_cn
     jinja_dict["BLOCK_ADS"] = args.block_ads
     jinja_dict["BLOCK_LOCAL"] = args.block_local
+    jinja_dict["PROXY_PROTOCOL"] = args.proxy_protocol
 
     return jinja_dict
 

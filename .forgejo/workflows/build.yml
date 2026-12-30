@@ -55,8 +55,8 @@ jobs:
           tags: |
             d2ray:test
 
-      - name: Test configs
-        run: docker run --rm -i --entrypoint sh d2ray:test -s < test/test.sh
+      - name: Xray config syntax check
+        run: docker run --rm --network none -i --entrypoint python3 d2ray:test - < test/syntax_check.py
 
       - name: Publish
         uses: docker/build-push-action@v7

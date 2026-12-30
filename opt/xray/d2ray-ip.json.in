@@ -45,7 +45,16 @@
     },
     {
       "tag": "block",
-      "protocol": "blackhole"
+      "protocol": "freedom",
+      "settings": {
+        "firewall": [
+          {
+            "action": "block",
+            "delay": "0",
+            "logLevel": "none"
+          }
+        ]
+      }
     }
   ],
 
